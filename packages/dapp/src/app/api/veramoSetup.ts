@@ -45,7 +45,9 @@ export type Agent = TAgent<
     ICredentialIssuer
 >;
 
-const networks = [
+// This any is here, because `@veramo/did-provider-ethr` can resolve a different `ethers`
+// version, with an incompatible `Provider` type
+const networks: any = [
   {
     name: '',
     provider: new JsonRpcProvider(

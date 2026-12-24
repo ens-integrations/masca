@@ -26,7 +26,7 @@
       "./files/circuits/credentialAtomicQuerySigV2/circuit_final.zkey",
       "./files/circuits/credentialAtomicQuerySigV2/verification_key.json"
     ],
-    "shasum": "i7ux5l5gZvgmnetXEEIwDKmlr4ZB6u4U1DOO6Sw0gdY="
+    "shasum": "ks5dwug7gibvj5yiIg0nAcBJIS1nSkJaZElZNII96B4="
   },
   "initialPermissions": {
     "endowment:ethereum-provider": {},
