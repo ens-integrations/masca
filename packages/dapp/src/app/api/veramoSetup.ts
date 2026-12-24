@@ -34,7 +34,7 @@ import {
   type ProviderConfiguration,
   getResolver as didEnsResolver,
 } from 'ens-did-resolver';
-import { JsonRpcProvider } from 'ethers';
+import { isError, JsonRpcProvider } from 'ethers';
 import { getResolver as didEthrResolver } from 'ethr-did-resolver';
 
 export type Agent = TAgent<
@@ -45,22 +45,41 @@ export type Agent = TAgent<
     ICredentialIssuer
 >;
 
-const networks = [
+// `getResolver` throws when a name has no resolver, but `ens-did-resolver` expects `null`
+class EnsJsonRpcProvider extends JsonRpcProvider {
+  async getResolver(name: string) {
+    try {
+      return await super.getResolver(name);
+    } catch (error) {
+      if (
+        isError(error, 'CALL_EXCEPTION') &&
+        error.revert?.name === 'ResolverNotFound'
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
+}
+
+// This any is here, because `@veramo/did-provider-ethr` can resolve a different `ethers`
+// version, with an incompatible `Provider` type
+const networks: any = [
   {
     name: '',
-    provider: new JsonRpcProvider(
+    provider: new EnsJsonRpcProvider(
       process.env.MAINNET_RPC_URL || 'https://mainnet.infura.io/v3/'
     ),
   },
   {
     name: 'mainnet',
-    provider: new JsonRpcProvider(
+    provider: new EnsJsonRpcProvider(
       process.env.MAINNET_RPC_URL || 'https://mainnet.infura.io/v3/'
     ),
   },
   {
     name: 'sepolia',
-    provider: new JsonRpcProvider(
+    provider: new EnsJsonRpcProvider(
       process.env.SEPOLIA_RPC_URL || 'https://sepolia.infura.io/v3/'
     ),
     chainId: '0xaa36a7',
